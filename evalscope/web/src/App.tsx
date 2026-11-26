@@ -17,6 +17,7 @@ const PerfReportDetailPage = lazy(() => import('@/pages/PerfReportDetailPage'))
 const PerfComparePage = lazy(() => import('@/pages/PerfComparePage'))
 const ReportViewerPage = lazy(() => import('@/pages/ReportViewerPage'))
 const BenchmarksPage = lazy(() => import('@/pages/BenchmarksPage'))
+const EvalSetsPage = lazy(() => import('@/pages/EvalSetsPage'))
 
 function AppRoutes() {
   return (
@@ -35,6 +36,7 @@ function AppRoutes() {
           <Route path="/eval" element={<Navigate to="/tasks?tab=eval" replace />} />
           <Route path="/perf" element={<Navigate to="/tasks?tab=perf" replace />} />
           <Route path="/benchmarks" element={<BenchmarksPage />} />
+          <Route path="/eval-sets" element={<EvalSetsPage />} />
           <Route path="/viewer" element={<ReportViewerPage />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>

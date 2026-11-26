@@ -141,6 +141,7 @@ outreach/
 # outputs
 outputs/
 evalscope/outputs/
+artifacts/
 evalscope/*_temp.py
 evalscope/data/
 */output_res/*

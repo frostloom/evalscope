@@ -26,6 +26,18 @@ from .perf import (
     PerfRunsListResponse,
     PerfRunSummary,
 )
+from .project_eval import (
+    AgentProbe,
+    DeleteEvalSetResponse,
+    EvalSetEntry,
+    EvalSetListResponse,
+    EvalSetTask,
+    EvalSetTaskListResponse,
+    LastRun,
+    ProbeEvalSetResponse,
+    RubricCriterionView,
+    RunEvalSetResponse,
+)
 from .reports import (
     AnalysisResponse,
     ChatMessage,
@@ -98,19 +110,36 @@ class WebApiContracts(BaseModel):
     value_range: ValueRange
     report_metric: ReportMetric
     execution_summary: ExecutionSummary
+    last_run: LastRun
+    agent_probe: AgentProbe
+    eval_set_entry: EvalSetEntry
+    eval_set_list_response: EvalSetListResponse
+    rubric_criterion_view: RubricCriterionView
+    eval_set_task: EvalSetTask
+    eval_set_task_list_response: EvalSetTaskListResponse
+    probe_eval_set_response: ProbeEvalSetResponse
+    run_eval_set_response: RunEvalSetResponse
+    delete_eval_set_response: DeleteEvalSetResponse
 
 
 __all__ = [
     'ActiveTaskInfo',
+    'AgentProbe',
     'AnalysisResponse',
     'ApiResponseModel',
     'BenchmarkEntry',
     'BenchmarksResponse',
     'ConfigResponse',
     'DataFrameResponse',
+    'DeleteEvalSetResponse',
     'DeletePerfRunResponse',
     'DeleteReportResponse',
     'EvalInvokeResponse',
+    'EvalSetEntry',
+    'EvalSetListResponse',
+    'EvalSetTask',
+    'EvalSetTaskListResponse',
+    'LastRun',
     'ListActiveTasksResponse',
     'ListPerfRunsResponse',
     'ListReportsGroupedResponse',
@@ -121,7 +150,10 @@ __all__ = [
     'PerfRequestsResponse',
     'PerfRunsListResponse',
     'PredictionsResponse',
+    'ProbeEvalSetResponse',
     'ProgressResponse',
+    'RubricCriterionView',
+    'RunEvalSetResponse',
     'TaskStatusResponse',
     'TaskConfigSummary',
     'WebApiContracts',

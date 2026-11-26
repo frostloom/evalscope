@@ -40,6 +40,14 @@ from evalscope.service.api_models import (
     TaskStatusResponse,
     WebApiContracts,
 )
+from evalscope.service.api_models.project_eval import (
+    DeleteEvalSetResponse,
+    EvalSetEntry,
+    EvalSetListResponse,
+    EvalSetTaskListResponse,
+    ProbeEvalSetResponse,
+    RunEvalSetResponse,
+)
 from evalscope.service.api_models.reports import ReportSubset
 from evalscope.service.responses import json_response
 from evalscope.version import __version__
@@ -75,6 +83,16 @@ CONTRACT_REGISTRY = (
     ('PerfRequestsResponse', 'evalscope/web/src/api/perf.ts', 'evalscope/service/blueprints/perf.py'),
     ('ListActiveTasksResponse', 'evalscope/web/src/api/tasks.ts', 'evalscope/service/blueprints/tasks.py'),
     ('ActiveTaskInfo', 'evalscope/web/src/api/tasks.ts', 'evalscope/service/blueprints/tasks.py'),
+    ('EvalSetEntry', 'evalscope/web/src/api/evalSets.ts', 'evalscope/service/blueprints/project_eval.py'),
+    ('EvalSetListResponse', 'evalscope/web/src/api/evalSets.ts', 'evalscope/service/blueprints/project_eval.py'),
+    (
+        'EvalSetTaskListResponse',
+        'evalscope/web/src/api/evalSets.ts',
+        'evalscope/service/blueprints/project_eval.py',
+    ),
+    ('ProbeEvalSetResponse', 'evalscope/web/src/api/evalSets.ts', 'evalscope/service/blueprints/project_eval.py'),
+    ('RunEvalSetResponse', 'evalscope/web/src/api/evalSets.ts', 'evalscope/service/blueprints/project_eval.py'),
+    ('DeleteEvalSetResponse', 'evalscope/web/src/api/evalSets.ts', 'evalscope/service/blueprints/project_eval.py'),
 )
 
 NON_JSON_ENDPOINTS = {
@@ -116,6 +134,12 @@ RESPONSE_MODELS = (
     PerfRequestsResponse,
     ListActiveTasksResponse,
     ActiveTaskInfo,
+    EvalSetEntry,
+    EvalSetListResponse,
+    EvalSetTaskListResponse,
+    ProbeEvalSetResponse,
+    RunEvalSetResponse,
+    DeleteEvalSetResponse,
 )
 
 

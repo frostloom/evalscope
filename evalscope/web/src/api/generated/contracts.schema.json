@@ -104,6 +104,60 @@
       ],
       "type": "object"
     },
+    "AgentProbe": {
+      "additionalProperties": false,
+      "properties": {
+        "checked_at": {
+          "type": "string"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "http_status": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mode": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "online",
+            "offline"
+          ],
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "url",
+        "mode",
+        "endpoint",
+        "checked_at"
+      ],
+      "type": "object"
+    },
     "AgentTrace": {
       "additionalProperties": false,
       "properties": {
@@ -610,6 +664,17 @@
         "outputs_root": {
           "type": "string"
         },
+        "project_eval_enabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "version": {
           "type": "string"
         }
@@ -760,6 +825,18 @@
       "required": [
         "columns",
         "data"
+      ],
+      "type": "object"
+    },
+    "DeleteEvalSetResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "deleted": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "deleted"
       ],
       "type": "object"
     },
@@ -1294,6 +1371,198 @@
       "required": [
         "status",
         "task_id"
+      ],
+      "type": "object"
+    },
+    "EvalSetEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_url": {
+          "default": "",
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "last_probe_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "last_probe_error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "last_run": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LastRun"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "primary_metric": {
+          "type": "string"
+        },
+        "project_root": {
+          "default": "",
+          "type": "string"
+        },
+        "status": {
+          "default": "imported",
+          "enum": [
+            "imported",
+            "online",
+            "offline"
+          ],
+          "type": "string"
+        },
+        "task_count": {
+          "type": "integer"
+        },
+        "verified": {
+          "default": false,
+          "type": "boolean"
+        },
+        "verified_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "name",
+        "task_count",
+        "created_at",
+        "primary_metric"
+      ],
+      "type": "object"
+    },
+    "EvalSetListResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/EvalSetEntry"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "EvalSetTask": {
+      "additionalProperties": false,
+      "properties": {
+        "checks": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "exec_type": {
+          "type": "string"
+        },
+        "expected_facts": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "id": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "reference_answer": {
+          "type": "string"
+        },
+        "rubric": {
+          "items": {
+            "$ref": "#/$defs/RubricCriterionView"
+          },
+          "type": "array"
+        },
+        "rubric_count": {
+          "type": "integer"
+        },
+        "source_analysis": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "source_refs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trace_mode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "question",
+        "reference_answer",
+        "expected_facts",
+        "rubric",
+        "rubric_count",
+        "checks",
+        "exec_type",
+        "trace_mode",
+        "source_refs",
+        "source_analysis"
+      ],
+      "type": "object"
+    },
+    "EvalSetTaskListResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/EvalSetTask"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
       ],
       "type": "object"
     },
@@ -1910,6 +2179,26 @@
         "evidence",
         "confidence",
         "gold_suspect"
+      ],
+      "type": "object"
+    },
+    "LastRun": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "status",
+        "at"
       ],
       "type": "object"
     },
@@ -3162,6 +3451,22 @@
       ],
       "type": "object"
     },
+    "ProbeEvalSetResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "$ref": "#/$defs/EvalSetEntry"
+        },
+        "probe": {
+          "$ref": "#/$defs/AgentProbe"
+        }
+      },
+      "required": [
+        "entry",
+        "probe"
+      ],
+      "type": "object"
+    },
     "ProgressResponse": {
       "additionalProperties": true,
       "description": "Progress tracker payload with stable fields and tracker-specific metadata.",
@@ -3581,6 +3886,72 @@
         "num_samples",
         "timestamp",
         "primary_metrics"
+      ],
+      "type": "object"
+    },
+    "RubricCriterionView": {
+      "additionalProperties": false,
+      "properties": {
+        "criterion": {
+          "type": "string"
+        },
+        "evidence_requirement": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "must_pass": {
+          "type": "boolean"
+        },
+        "weight": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "criterion",
+        "weight",
+        "must_pass",
+        "evidence_requirement"
+      ],
+      "type": "object"
+    },
+    "RunEvalSetResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "result": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "status": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "task_id"
       ],
       "type": "object"
     },
@@ -4218,6 +4589,9 @@
     "active_task_info": {
       "$ref": "#/$defs/ActiveTaskInfo"
     },
+    "agent_probe": {
+      "$ref": "#/$defs/AgentProbe"
+    },
     "analysis_response": {
       "$ref": "#/$defs/AnalysisResponse"
     },
@@ -4239,6 +4613,9 @@
     "data_frame_response": {
       "$ref": "#/$defs/DataFrameResponse"
     },
+    "delete_eval_set_response": {
+      "$ref": "#/$defs/DeleteEvalSetResponse"
+    },
     "delete_perf_run_response": {
       "$ref": "#/$defs/DeletePerfRunResponse"
     },
@@ -4254,6 +4631,18 @@
     "eval_invoke_response": {
       "$ref": "#/$defs/EvalInvokeResponse"
     },
+    "eval_set_entry": {
+      "$ref": "#/$defs/EvalSetEntry"
+    },
+    "eval_set_list_response": {
+      "$ref": "#/$defs/EvalSetListResponse"
+    },
+    "eval_set_task": {
+      "$ref": "#/$defs/EvalSetTask"
+    },
+    "eval_set_task_list_response": {
+      "$ref": "#/$defs/EvalSetTaskListResponse"
+    },
     "execution_summary": {
       "$ref": "#/$defs/ExecutionSummary"
     },
@@ -4262,6 +4651,9 @@
     },
     "judge_summary": {
       "$ref": "#/$defs/JudgeSummary"
+    },
+    "last_run": {
+      "$ref": "#/$defs/LastRun"
     },
     "list_active_tasks_response": {
       "$ref": "#/$defs/ListActiveTasksResponse"
@@ -4320,6 +4712,9 @@
     "predictions_response": {
       "$ref": "#/$defs/PredictionsResponse"
     },
+    "probe_eval_set_response": {
+      "$ref": "#/$defs/ProbeEvalSetResponse"
+    },
     "progress_response": {
       "$ref": "#/$defs/ProgressResponse"
     },
@@ -4334,6 +4729,12 @@
     },
     "report_summary": {
       "$ref": "#/$defs/ReportSummary"
+    },
+    "rubric_criterion_view": {
+      "$ref": "#/$defs/RubricCriterionView"
+    },
+    "run_eval_set_response": {
+      "$ref": "#/$defs/RunEvalSetResponse"
     },
     "sample_diagnoses_response": {
       "$ref": "#/$defs/SampleDiagnosesResponse"
@@ -4392,7 +4793,17 @@
     "metric_semantics",
     "value_range",
     "report_metric",
-    "execution_summary"
+    "execution_summary",
+    "last_run",
+    "agent_probe",
+    "eval_set_entry",
+    "eval_set_list_response",
+    "rubric_criterion_view",
+    "eval_set_task",
+    "eval_set_task_list_response",
+    "probe_eval_set_response",
+    "run_eval_set_response",
+    "delete_eval_set_response"
   ],
   "title": "WebApiContracts",
   "type": "object"

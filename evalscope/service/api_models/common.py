@@ -12,6 +12,7 @@ class ApiResponseModel(BaseModel):
 class ConfigResponse(ApiResponseModel):
     outputs_root: str
     version: str
+    project_eval_enabled: Optional[bool] = None
 
 
 class DataFrameResponse(ApiResponseModel):

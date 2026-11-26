@@ -42,10 +42,42 @@ class ServiceCMD(CLICommand):
             'The web dashboard will use this as the default scan path.',
         )
         parser.add_argument('--debug', action='store_true', default=False, help='Enable Flask debug mode')
+        parser.add_argument(
+            '--enable-project-eval',
+            action='store_true',
+            default=False,
+            help='Enable the optional Project Eval import/run API',
+        )
+        parser.add_argument(
+            '--eval-set-root',
+            '--eval-set-roots',
+            dest='eval_set_root',
+            action='append',
+            default=[],
+            type=existing_directory,
+            help='Directory the Project Eval import API may read eval sets from (repeatable)',
+        )
+        parser.add_argument(
+            '--state-root',
+            '--state-roots',
+            dest='state_root',
+            action='append',
+            default=[],
+            type=existing_directory,
+            help='Directory the Project Eval checks may read business state from (repeatable)',
+        )
         parser.set_defaults(func=subparser_func)
 
     def execute(self):
         """Execute the service command."""
         from evalscope.service import run_service
 
-        run_service(host=self.args.host, port=self.args.port, debug=self.args.debug, outputs=self.args.outputs)
+        run_service(
+            host=self.args.host,
+            port=self.args.port,
+            debug=self.args.debug,
+            outputs=self.args.outputs,
+            enable_project_eval=self.args.enable_project_eval or os.environ.get('EVALSCOPE_ENABLE_PROJECT_EVAL') == '1',
+            eval_set_roots=self.args.eval_set_root,
+            state_roots=self.args.state_root,
+        )

@@ -5,7 +5,7 @@ import { useLocale } from '@/contexts/LocaleContext'
 import { useAppConfig } from '@/contexts/ReportsContext'
 import LocaleToggle from './LocaleToggle'
 import ThemeToggle from './ThemeToggle'
-import { BarChart3, Gauge, FlaskConical, BookOpen, FileText, Menu, X } from 'lucide-react'
+import { BarChart3, Gauge, FlaskConical, BookOpen, FileText, ListChecks, Menu, X } from 'lucide-react'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `coarse-target flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
@@ -38,6 +38,9 @@ export default function TopNav() {
     { to: '/reports', icon: <FileText size={15} />, label: t('nav.evaluations') },
     { to: '/performance', icon: <Gauge size={15} />, label: t('nav.performance') },
     { to: '/tasks', icon: <FlaskConical size={15} />, label: t('nav.tasks') },
+    ...(config?.project_eval_enabled
+      ? [{ to: '/eval-sets', icon: <ListChecks size={15} />, label: t('nav.evalSets') }]
+      : []),
     { to: '/benchmarks', icon: <BookOpen size={15} />, label: t('nav.benchmarks') },
   ]
 

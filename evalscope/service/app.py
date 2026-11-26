@@ -5,7 +5,7 @@ import multiprocessing
 import os
 from datetime import datetime
 
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory
 
 from evalscope.utils.logger import get_logger
 from evalscope.version import __version__
@@ -23,20 +23,36 @@ _WEB_DIST = os.path.join(os.path.dirname(__file__), '..', 'web', 'dist')
 _WEB_DIST = os.path.abspath(_WEB_DIST)
 
 
-def create_app(outputs: str = None):
+def create_app(
+    outputs: str = None,
+    *,
+    enable_project_eval: bool | None = None,
+    eval_set_roots: list[str] | None = None,
+    state_roots: list[str] | None = None,
+):
     """Create and configure the Flask application.
 
     Args:
-        outputs: Root directory for evaluation outputs. If provided, it will be
-                 used as the default scan path in the web dashboard.
+        outputs: Root directory for evaluation outputs.
+        enable_project_eval: Register the optional eval-set import/run API.
+        eval_set_roots: Directories the import endpoint may read JSONL files from.
+        state_roots: Directories the project_eval checks may read business state from.
     """
     app = Flask(__name__)
+
+    if enable_project_eval is None:
+        env_flag = os.environ.get('EVALSCOPE_ENABLE_PROJECT_EVAL')
+        if env_flag is not None:
+            enable_project_eval = env_flag == '1'
 
     # Store the outputs path in app config so blueprints can access it
     if outputs:
         app.config['OUTPUTS_ROOT'] = os.path.abspath(outputs)
     else:
         app.config['OUTPUTS_ROOT'] = None
+    app.config['ENABLE_PROJECT_EVAL'] = enable_project_eval
+    app.config['EVAL_SET_ROOTS'] = [os.path.realpath(root) for root in (eval_set_roots or [])]
+    app.config['STATE_ROOTS'] = [os.path.realpath(root) for root in (state_roots or [])]
 
     # Ensure non-ASCII characters (e.g. Chinese) are serialised as-is in JSON
     # responses instead of being escaped to \uXXXX sequences.
@@ -55,6 +71,16 @@ def create_app(outputs: str = None):
     app.register_blueprint(bp_perf)
     app.register_blueprint(bp_reports)
     app.register_blueprint(bp_tasks)
+    if enable_project_eval:
+        from .blueprints.project_eval import bp_project_eval
+
+        app.register_blueprint(bp_project_eval)
+
+    @app.before_request
+    def _hide_disabled_project_eval():
+        if not enable_project_eval and request.path.startswith('/api/v1/project-eval'):
+            return jsonify({'error': 'Endpoint not found'}), 404
+        return None
 
     @app.route('/health', methods=['GET'])
     def health_check():
@@ -65,13 +91,13 @@ def create_app(outputs: str = None):
     def get_config():
         """Return runtime configuration for the frontend."""
         outputs_root = app.config.get('OUTPUTS_ROOT')
-        return json_response(
-            ConfigResponse,
-            {
-                'outputs_root': outputs_root or _DEFAULT_ROOT,
-                'version': __version__,
-            },
-        )
+        payload = {
+            'outputs_root': outputs_root or _DEFAULT_ROOT,
+            'version': __version__,
+        }
+        if app.config.get('ENABLE_PROJECT_EVAL') is not None:
+            payload['project_eval_enabled'] = bool(app.config['ENABLE_PROJECT_EVAL'])
+        return json_response(ConfigResponse, payload)
 
     # --- SPA static-file serving ------------------------------------------
     if os.path.isdir(_WEB_DIST):
@@ -138,7 +164,15 @@ def create_app(outputs: str = None):
     return app
 
 
-def run_service(host: str = '0.0.0.0', port: int = 9000, debug: bool = False, outputs: str = None):
+def run_service(
+    host: str = '0.0.0.0',
+    port: int = 9000,
+    debug: bool = False,
+    outputs: str = None,
+    enable_project_eval: bool | None = None,
+    eval_set_roots: list[str] | None = None,
+    state_roots: list[str] | None = None,
+):
     """Run the Flask service.
 
     Args:
@@ -150,7 +184,12 @@ def run_service(host: str = '0.0.0.0', port: int = 9000, debug: bool = False, ou
     # Force the multiprocessing start method to 'spawn' to avoid issues with
     # model loading in forked child processes on some platforms.
     multiprocessing.set_start_method('spawn', force=True)
-    app = create_app(outputs=outputs)
+    app = create_app(
+        outputs=outputs,
+        enable_project_eval=enable_project_eval,
+        eval_set_roots=eval_set_roots,
+        state_roots=state_roots,
+    )
 
     logger.info(f'Starting EvalScope service on {host}:{port}')
     logger.info('Available endpoints:')

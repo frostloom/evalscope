@@ -6,6 +6,7 @@ export const en: Dict = {
   evaluations: 'Evaluations',
   performance: 'Performance',
   tasks: 'Tasks',
+  evalSets: 'Eval Sets',
 }
 
 export const zh: Dict = {
@@ -14,4 +15,5 @@ export const zh: Dict = {
   evaluations: '评估',
   performance: '性能',
   tasks: '任务',
+  evalSets: '评测集',
 }

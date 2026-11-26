@@ -17,6 +17,7 @@ import { RATIO_PERCENT_SEMANTICS } from '@/domain/report/primaryMetrics'
 import { formatMetric, formatMetricIdentityLabel } from '@/domain/metric'
 import type { ReportMetric } from '@/domain/report/primaryMetrics'
 import { decisionObservation } from '@/domain/report/decisionDiagnostics'
+import RubricEvidencePanel, { type CheckEvidence, type Verdict } from './RubricEvidencePanel'
 
 /* ─── CollapsibleJson ──────────────────────────────────────── */
 
@@ -119,6 +120,8 @@ export function EvalResultPanel({
     return String(metadata)
   })()
   const hasMetadata = metaStr && metaStr !== '{}' && metaStr !== 'null'
+  const rubricVerdicts = (score.metadata as Record<string, unknown> | undefined)?.rubric_verdicts
+  const checkEvidence = (score.metadata as Record<string, unknown> | undefined)?.checks
 
   const goldAnswers = (Array.isArray(gold) ? gold : [gold]).filter(answer => answer.trim() && answer !== '*No Gold Provided*')
   const panel = (
@@ -232,6 +235,11 @@ export function EvalResultPanel({
           </div>
         })}
       </dl>}
+
+      <RubricEvidencePanel
+        verdicts={Array.isArray(rubricVerdicts) ? rubricVerdicts as Verdict[] : undefined}
+        checks={Array.isArray(checkEvidence) ? checkEvidence as CheckEvidence[] : undefined}
+      />
 
       {(Object.keys(score).length > 0 || hasMetadata) && (
         <div className="flex flex-col gap-1 border-t border-[var(--border)] px-4 py-3">

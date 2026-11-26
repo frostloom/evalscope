@@ -5,12 +5,17 @@ on:
     paths:
       - 'evalscope/web/**'
       - 'evalscope/service/**'
+      - 'evalscope/project_eval/**'
+      - 'evalscope/benchmarks/project_eval/**'
+      - 'skills/evalscope-evalgen/**'
       - 'evalscope/report/report.py'
       - 'evalscope/api/agent/trace.py'
       - 'evalscope/api/metric/**'
       - 'evalscope/constants.py'
       - 'scripts/generate_web_api_contracts.py'
       - 'tests/service/test_api_contracts.py'
+      - 'tests/service/test_project_eval_api.py'
+      - 'tests/project_eval/**'
       - 'tests/report/test_report_endpoints.py'
       - 'requirements/dev.txt'
       - 'requirements/service.txt'
@@ -23,12 +28,17 @@ on:
     paths:
       - 'evalscope/web/**'
       - 'evalscope/service/**'
+      - 'evalscope/project_eval/**'
+      - 'evalscope/benchmarks/project_eval/**'
+      - 'skills/evalscope-evalgen/**'
       - 'evalscope/report/report.py'
       - 'evalscope/api/agent/trace.py'
       - 'evalscope/api/metric/**'
       - 'evalscope/constants.py'
       - 'scripts/generate_web_api_contracts.py'
       - 'tests/service/test_api_contracts.py'
+      - 'tests/service/test_project_eval_api.py'
+      - 'tests/project_eval/**'
       - 'tests/report/test_report_endpoints.py'
       - 'requirements/dev.txt'
       - 'requirements/service.txt'
@@ -60,7 +70,8 @@ jobs:
         working-directory: evalscope/web
       - run: npm run contracts:check
         working-directory: evalscope/web
-      - run: python -m pytest tests/service/test_api_contracts.py tests/report/test_report_endpoints.py
+      - run: python -m pytest tests/service/test_api_contracts.py tests/report/test_report_endpoints.py tests/project_eval tests/service/test_project_eval_api.py
+      - run: python -m unittest discover -s skills/evalscope-evalgen/tests
       - run: npm run lint
         working-directory: evalscope/web
       - run: npm test

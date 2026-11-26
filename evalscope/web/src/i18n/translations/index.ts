@@ -21,6 +21,7 @@ import * as tabs from './tabs'
 import * as form from './form'
 import * as empty from './empty'
 import * as diagnosis from './diagnosis'
+import * as evalSets from './evalSets'
 
 export type { Locale, Dict }
 
@@ -46,6 +47,7 @@ const en: Dict = {
   form: form.en,
   empty: empty.en,
   diagnosis: diagnosis.en,
+  evalSets: evalSets.en,
 }
 
 const zh: Dict = {
@@ -70,6 +72,7 @@ const zh: Dict = {
   form: form.zh,
   empty: empty.zh,
   diagnosis: diagnosis.zh,
+  evalSets: evalSets.zh,
 }
 
 const translations: Record<Locale, Dict> = { en, zh }

@@ -62,6 +62,7 @@ export type Attribution = "model" | "guard" | "environment" | "benchmark" | "unk
  */
 export interface WebApiContracts {
   active_task_info: ActiveTaskInfo;
+  agent_probe: AgentProbe;
   analysis_response: AnalysisResponse;
   benchmark_entry: BenchmarkEntry;
   benchmarks_response: BenchmarksResponse;
@@ -69,14 +70,20 @@ export interface WebApiContracts {
   config_response: ConfigResponse;
   content_block: ContentBlock;
   data_frame_response: DataFrameResponse;
+  delete_eval_set_response: DeleteEvalSetResponse;
   delete_perf_run_response: DeletePerfRunResponse;
   delete_report_response: DeleteReportResponse;
   diagnosis_response: DiagnosisResponse;
   diagnosis_run_request: DiagnosisRunRequest;
   eval_invoke_response: EvalInvokeResponse;
+  eval_set_entry: EvalSetEntry;
+  eval_set_list_response: EvalSetListResponse;
+  eval_set_task: EvalSetTask;
+  eval_set_task_list_response: EvalSetTaskListResponse;
   execution_summary: ExecutionSummary;
   judge_attempt: JudgeAttempt;
   judge_summary: JudgeSummary;
+  last_run: LastRun;
   list_active_tasks_response: ListActiveTasksResponse;
   list_perf_runs_response: ListPerfRunsResponse;
   list_reports_grouped_response: ListReportsGroupedResponse;
@@ -96,11 +103,14 @@ export interface WebApiContracts {
   prediction_row: PredictionRow;
   prediction_score: PredictionScore;
   predictions_response: PredictionsResponse;
+  probe_eval_set_response: ProbeEvalSetResponse;
   progress_response: ProgressResponse;
   report_data: ReportData;
   report_group: ReportGroup;
   report_metric: ReportMetric;
   report_summary: ReportSummary;
+  rubric_criterion_view: RubricCriterionView;
+  run_eval_set_response: RunEvalSetResponse;
   sample_diagnoses_response: SampleDiagnosesResponse;
   task_status_response: TaskStatusResponse;
   tool_call: PredictionToolCall;
@@ -140,6 +150,15 @@ export interface TaskConfigSummary {
   temperature?: number | null;
   top_k?: number | null;
   top_p?: number | null;
+}
+export interface AgentProbe {
+  checked_at: string;
+  endpoint: string;
+  error?: string | null;
+  http_status?: number | null;
+  mode: string;
+  status: "online" | "offline";
+  url: string;
 }
 export interface AnalysisResponse {
   analysis: string;
@@ -226,6 +245,7 @@ export interface PredictionToolCall {
 }
 export interface ConfigResponse {
   outputs_root: string;
+  project_eval_enabled?: boolean | null;
   version: string;
 }
 export interface DataFrameResponse {
@@ -233,6 +253,9 @@ export interface DataFrameResponse {
   data: {
     [k: string]: any;
   }[];
+}
+export interface DeleteEvalSetResponse {
+  deleted: string;
 }
 export interface DeletePerfRunResponse {
   path: string;
@@ -427,6 +450,55 @@ export interface EvalInvokeResponse {
   status: "ok" | "completed" | "error" | "stopped";
   table?: string | null;
   task_id: string;
+}
+export interface EvalSetEntry {
+  agent_url?: string;
+  created_at: string;
+  id: string;
+  last_probe_at?: string | null;
+  last_probe_error?: string | null;
+  last_run?: LastRun | null;
+  name: string;
+  path: string;
+  primary_metric: string;
+  project_root?: string;
+  status?: "imported" | "online" | "offline";
+  task_count: number;
+  verified?: boolean;
+  verified_at?: string | null;
+}
+export interface LastRun {
+  at: string;
+  status: string;
+  task_id: string;
+}
+export interface EvalSetListResponse {
+  items: EvalSetEntry[];
+}
+export interface EvalSetTask {
+  checks: string[];
+  exec_type: string;
+  expected_facts: string[];
+  id: string;
+  question: string;
+  reference_answer: string;
+  rubric: RubricCriterionView[];
+  rubric_count: number;
+  source_analysis: {
+    [k: string]: any;
+  };
+  source_refs: string[];
+  trace_mode: string;
+}
+export interface RubricCriterionView {
+  criterion: string;
+  evidence_requirement: string;
+  id: string;
+  must_pass: boolean;
+  weight: number;
+}
+export interface EvalSetTaskListResponse {
+  items: EvalSetTask[];
 }
 /**
  * Run completeness kept separate from aggregation-specific metric counts.
@@ -844,6 +916,10 @@ export interface PredictionMetadata {
 export interface PredictionsResponse {
   predictions: PredictionRow[];
 }
+export interface ProbeEvalSetResponse {
+  entry: EvalSetEntry;
+  probe: AgentProbe;
+}
 /**
  * Progress tracker payload with stable fields and tracker-specific metadata.
  */
@@ -852,6 +928,12 @@ export interface ProgressResponse {
   percent: number;
   status?: string | null;
   [k: string]: any;
+}
+export interface RunEvalSetResponse {
+  error?: string | null;
+  result?: boolean | null;
+  status: string;
+  task_id: string;
 }
 /**
  * Filtered sample observations, paged after matching.
