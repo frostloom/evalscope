@@ -36,7 +36,7 @@ from evalscope.benchmarks.project_eval.agent_clients import (
     detect_capability,
 )
 from evalscope.constants import ScoringPolicy
-from evalscope.project_eval.checks import run_checks
+from evalscope.project_eval.checks import CheckResult, run_checks
 from evalscope.project_eval.schema import EvalTask
 
 
@@ -150,6 +150,9 @@ class ProjectEvalAdapter(AgentAdapter):
             turn.steps = []
             turn.trace_available = False
         sample.metadata['agent_capability'] = detect_capability(turn)
+        sample.metadata['runtime_checks'] = [
+            asdict(result) for result in run_checks(task, self._root_for(sample.metadata))
+        ]
 
         output = ModelOutput.from_content(model='project-eval', content=turn.reply)
         if turn.usage:
@@ -165,14 +168,27 @@ class ProjectEvalAdapter(AgentAdapter):
             trace=build_agent_trace(turn, task),
         )
 
-    def _task_root(self, context: JudgeContext) -> Path:
-        metadata = context.task_state.metadata or {}
+    def _root_for(self, metadata: dict[str, Any] | None) -> Path:
+        metadata = metadata or {}
         root = metadata.get('project_root')
         if not root and self._task_config is not None:
             root = (self._task_config.dataset_args.get('project_eval') or {}).get('project_root')
         if not root:
             root = os.getcwd()
         return Path(root)
+
+    def _task_root(self, context: JudgeContext) -> Path:
+        return self._root_for(context.task_state.metadata)
+
+    @staticmethod
+    def _saved_checks(metadata: dict[str, Any] | None) -> list[CheckResult] | None:
+        records = metadata.get('runtime_checks') if isinstance(metadata, dict) else None
+        if not isinstance(records, list):
+            return None
+        try:
+            return [CheckResult(**record) for record in records if isinstance(record, dict)]
+        except TypeError:
+            return None
 
     @staticmethod
     def _trace_available(trace: AgentTrace | None) -> bool:
@@ -187,8 +203,14 @@ class ProjectEvalAdapter(AgentAdapter):
 
     def judge_definition(self, context: JudgeContext) -> JudgeDefinition:
         task = self._task_from_metadata(context.task_state.metadata)
-        checks = run_checks(task, self._task_root(context))
-        check_records = [asdict(result) for result in checks]
+        saved = self._saved_checks(context.task_state.metadata)
+        if saved is not None:
+            checks = saved
+            check_records = [asdict(result) for result in checks]
+        else:
+            checks = run_checks(task, self._task_root(context))
+            check_records = [asdict(result) for result in checks]
+            context.task_state.metadata['runtime_checks'] = check_records
         context.task_state.metadata['runtime_checks'] = check_records
 
         trace_available = self._trace_available(context.task_state.agent_trace)

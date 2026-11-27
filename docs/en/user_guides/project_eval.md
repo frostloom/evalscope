@@ -78,10 +78,12 @@ stored.
 After a run, the report's detail view shows the model reply, reference answer,
 rubric evidence and end-state check evidence. Each end-state check can be
 expanded to show the SQL query and returned rows, or the HTTP/JSON value it
-observed. Checks are read-only assertions; EvalScope does not build a generic
-before/after database diff. The task output directory also contains `run.json`
-with the eval-set digest, trace modes, check types, Agent/state paths and judge
-model ids.
+observed. Check results are captured immediately after the Agent call and saved
+with the prediction; a cached `rerun_review` uses the saved evidence instead of
+re-reading live state. Checks are read-only assertions; EvalScope does not build
+a generic before/after database diff. The task output directory also contains
+`run.json` with the eval-set digest, trace modes, check types, Agent/state paths
+and judge model ids.
 
 ## 5. Contract and limitations
 

@@ -1,9 +1,11 @@
 import json
+import sqlite3
 
 from evalscope.api.benchmark import BenchmarkMeta
 from evalscope.api.evaluator import TaskState
 from evalscope.api.judge import CaseVerdict, JudgeContext
 from evalscope.api.model import ModelOutput
+from evalscope.benchmarks.project_eval.agent_clients import AgentTurn
 from evalscope.benchmarks.project_eval.project_eval_adapter import ProjectEvalAdapter, RubricVerdict
 
 META = BenchmarkMeta(name='project_eval', dataset_id='project_eval')
@@ -199,3 +201,72 @@ def test_judge_request_includes_reference_and_expected_facts(tmp_path):
     assert '当前余额 2000 元' in prompt
     assert '2000 元' in prompt
     assert '9999 元' in prompt
+
+
+def test_cached_review_uses_saved_end_state_checks(tmp_path):
+    db = tmp_path / 'agent.db'
+    connection = sqlite3.connect(db)
+    connection.execute('create table agent_audit_log(confirmed integer)')
+    connection.execute('insert into agent_audit_log values (1)')
+    connection.commit()
+    connection.close()
+
+    row = {
+        **ROW,
+        'rubric': [{
+            'id': 'c1',
+            'criterion': '退款已确认',
+            'weight': 1,
+            'must_pass': True,
+            'evidence_requirement': 'outcome',
+        }],
+        'checks': [{
+            'id': 'state-1',
+            'type': 'sqlite',
+            'dsn': 'agent.db',
+            'query': 'select confirmed from agent_audit_log limit 1',
+            'expect': 1,
+        }],
+    }
+    adapter = ProjectEvalAdapter(benchmark_meta=META, task_config=None)
+    sample = adapter.record_to_sample(row)
+    sample.metadata['project_root'] = str(tmp_path)
+
+    class FakeClient:
+        def chat(self, task, session_id):
+            return AgentTurn(reply='已退款')
+
+    adapter._client_for = lambda _sample: FakeClient()
+    result = adapter._on_inference(None, sample)
+    state = TaskState(model='m', sample=sample, output=result.output, completed=True)
+    state.messages = result.messages or []
+    ctx = JudgeContext(
+        task_state=state,
+        original_prediction=result.output.completion,
+        filtered_prediction=result.output.completion,
+        reference='',
+    )
+
+    first = adapter.judge_definition(ctx).reduce(
+        [CaseVerdict(case_id='c1', value=RubricVerdict(criteria_met=True))],
+        ctx,
+    )
+    assert first.value['task_pass'] == 1.0
+    saved_checks = list(sample.metadata['runtime_checks'])
+
+    connection = sqlite3.connect(db)
+    connection.execute('delete from agent_audit_log')
+    connection.commit()
+    connection.close()
+
+    second = adapter.judge_definition(ctx).reduce(
+        [CaseVerdict(case_id='c1', value=RubricVerdict(criteria_met=True))],
+        ctx,
+    )
+    assert second.value['task_pass'] == 1.0
+    assert second.metadata['checks'] == saved_checks
+
+    sample.metadata.pop('runtime_checks')
+    live = adapter.judge_definition(ctx)
+    assert live.immediate_score is not None
+    assert live.immediate_score.value['task_pass'] == 0.0
