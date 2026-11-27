@@ -80,3 +80,7 @@ class RunEvalSetResponse(ApiResponseModel):
 
 class DeleteEvalSetResponse(ApiResponseModel):
     deleted: str
+
+
+class StateRootsResponse(ApiResponseModel):
+    roots: List[str]

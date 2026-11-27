@@ -30,6 +30,7 @@ from ..api_models.project_eval import (
     EvalSetTaskListResponse,
     ProbeEvalSetResponse,
     RunEvalSetResponse,
+    StateRootsResponse,
 )
 from ..responses import json_response
 from ..utils import (
@@ -321,6 +322,11 @@ def import_eval_set():
     registry[entry_id] = entry
     _write_registry(registry)
     return json_response(EvalSetEntry, entry)
+
+
+@bp_project_eval.route('/state-roots', methods=['GET'])
+def list_state_roots():
+    return json_response(StateRootsResponse, {'roots': _state_roots()})
 
 
 @bp_project_eval.route('/<entry_id>/tasks', methods=['GET'])

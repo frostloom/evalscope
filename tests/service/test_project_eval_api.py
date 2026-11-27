@@ -51,6 +51,22 @@ def test_env_flag_enables_project_eval(tmp_path, monkeypatch):
     assert client.get('/api/v1/config').get_json()['project_eval_enabled'] is True
 
 
+def test_state_roots_endpoint(tmp_path):
+    root = tmp_path / 'root'
+    root.mkdir()
+    state = tmp_path / 'state'
+    state.mkdir()
+    app = create_app(
+        outputs=str(tmp_path / 'outputs'),
+        enable_project_eval=True,
+        eval_set_roots=[str(root)],
+        state_roots=[str(state)],
+    )
+    response = app.test_client().get('/api/v1/project-eval/state-roots')
+    assert response.status_code == 200
+    assert response.get_json()['roots'] == [str(state.resolve())]
+
+
 def test_import_rejects_path_outside_roots(tmp_path):
     root = tmp_path / 'root'
     root.mkdir()

@@ -250,7 +250,7 @@ export default function EvalSetsPage() {
             <p className="mt-1 text-xs text-[var(--text-muted)]">{t('evalSets.guideStep2Body')}</p>
             <CommandLine
               label={t('evalSets.guideInstall')}
-              command="cp -R <evalscope-repo>/skills/evalscope-evalgen ~/.claude/skills/"
+              command="git clone https://github.com/frostloom/evalgen-skill.git ~/.claude/skills/evalscope-evalgen"
             />
           </li>
           <li className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg)] p-3">

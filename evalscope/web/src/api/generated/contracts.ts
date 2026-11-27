@@ -112,6 +112,7 @@ export interface WebApiContracts {
   rubric_criterion_view: RubricCriterionView;
   run_eval_set_response: RunEvalSetResponse;
   sample_diagnoses_response: SampleDiagnosesResponse;
+  state_roots_response: StateRootsResponse;
   task_status_response: TaskStatusResponse;
   tool_call: PredictionToolCall;
   value_range: ValueRange;
@@ -1252,6 +1253,9 @@ export interface DiagnosticSource {
   original_start: number;
   step: number | null;
   text: string;
+}
+export interface StateRootsResponse {
+  roots: string[];
 }
 export interface TaskStatusResponse {
   status: string;

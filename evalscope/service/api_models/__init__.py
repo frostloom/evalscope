@@ -37,6 +37,7 @@ from .project_eval import (
     ProbeEvalSetResponse,
     RubricCriterionView,
     RunEvalSetResponse,
+    StateRootsResponse,
 )
 from .reports import (
     AnalysisResponse,
@@ -120,6 +121,7 @@ class WebApiContracts(BaseModel):
     probe_eval_set_response: ProbeEvalSetResponse
     run_eval_set_response: RunEvalSetResponse
     delete_eval_set_response: DeleteEvalSetResponse
+    state_roots_response: StateRootsResponse
 
 
 __all__ = [
@@ -154,6 +156,7 @@ __all__ = [
     'ProgressResponse',
     'RubricCriterionView',
     'RunEvalSetResponse',
+    'StateRootsResponse',
     'TaskStatusResponse',
     'TaskConfigSummary',
     'WebApiContracts',

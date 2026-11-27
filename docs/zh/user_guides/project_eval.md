@@ -3,7 +3,7 @@
 EvalScope 可以对接一个暴露 HTTP 聊天接口的业务 Agent，执行外部生成的评测集。
 生成与执行是分开的：
 
-- 编码 Agent 的 skill（`skills/evalscope-evalgen`）读取项目源码和知识库，生成
+- 编码 Agent 的 skill（[evalscope-evalgen](https://github.com/frostloom/evalgen-skill)）读取项目源码和知识库，生成
   `eval_set.v1.jsonl`，并把它导入 EvalScope；
 - EvalScope 负责导入、预览、执行、裁判和报告。
 
@@ -29,7 +29,7 @@ evalscope service --host 127.0.0.1 --port 9010 --outputs ./outputs \
 把 skill 目录复制到编码 Agent 的 skill 发现路径。以 Claude Code 为例：
 
 ```bash
-cp -R <evalscope-repo>/skills/evalscope-evalgen ~/.claude/skills/
+git clone https://github.com/frostloom/evalgen-skill.git ~/.claude/skills/evalscope-evalgen
 ```
 
 其他编码 Agent 使用各自的 skill 路径。skill 只依赖 Python 3.11+ 和自带的
@@ -76,9 +76,9 @@ Agent/状态路径和裁判模型 id。
 
 JSONL 契约、检查类型和 Agent 包络见 skill 的参考文档：
 
-- [`skills/evalscope-evalgen/references/jsonl-contract.md`](../../../skills/evalscope-evalgen/references/jsonl-contract.md)
-- [`skills/evalscope-evalgen/references/checks.md`](../../../skills/evalscope-evalgen/references/checks.md)
-- [`skills/evalscope-evalgen/references/agent-api.md`](../../../skills/evalscope-evalgen/references/agent-api.md)
+- [`references/jsonl-contract.md`](https://github.com/frostloom/evalgen-skill/blob/main/references/jsonl-contract.md)
+- [`references/checks.md`](https://github.com/frostloom/evalgen-skill/blob/main/references/checks.md)
+- [`references/agent-api.md`](https://github.com/frostloom/evalgen-skill/blob/main/references/agent-api.md)
 
 主要限制：
 
@@ -100,5 +100,5 @@ rubric 和检查证据，不会看到原始源码。
 
 ## 示例
 
-[`skills/evalscope-evalgen/examples/minimal`](../../../skills/evalscope-evalgen/examples/minimal)
+[`examples/minimal`](https://github.com/frostloom/evalgen-skill/tree/main/examples/minimal)
 包含一个单题示例，展示 JSONL 契约。

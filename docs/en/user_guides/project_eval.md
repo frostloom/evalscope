@@ -4,7 +4,7 @@ EvalScope can run externally generated evaluation sets against a business Agent
 that exposes an HTTP chat API. Generation and execution are deliberately
 separate:
 
-- a coding-agent skill (`skills/evalscope-evalgen`) reads the project and its
+- a coding-agent skill ([evalscope-evalgen](https://github.com/frostloom/evalgen-skill)) reads the project and its
   knowledge base, produces `eval_set.v1.jsonl`, and imports it;
 - EvalScope imports, previews, executes, judges and reports the set.
 
@@ -33,7 +33,7 @@ Copy the skill directory into your coding agent's skill-discovery path. For
 Claude Code:
 
 ```bash
-cp -R <evalscope-repo>/skills/evalscope-evalgen ~/.claude/skills/
+git clone https://github.com/frostloom/evalgen-skill.git ~/.claude/skills/evalscope-evalgen
 ```
 
 Other coding agents use their own skill path. The skill only needs Python 3.11+
@@ -90,9 +90,9 @@ and judge model ids.
 The JSONL contract, check types and Agent envelope are documented in the skill
 references:
 
-- [`skills/evalscope-evalgen/references/jsonl-contract.md`](../../../skills/evalscope-evalgen/references/jsonl-contract.md)
-- [`skills/evalscope-evalgen/references/checks.md`](../../../skills/evalscope-evalgen/references/checks.md)
-- [`skills/evalscope-evalgen/references/agent-api.md`](../../../skills/evalscope-evalgen/references/agent-api.md)
+- [`references/jsonl-contract.md`](https://github.com/frostloom/evalgen-skill/blob/main/references/jsonl-contract.md)
+- [`references/checks.md`](https://github.com/frostloom/evalgen-skill/blob/main/references/checks.md)
+- [`references/agent-api.md`](https://github.com/frostloom/evalgen-skill/blob/main/references/agent-api.md)
 
 Key limitations:
 
@@ -120,5 +120,5 @@ evidence, not the raw source.
 
 ## Example
 
-[`skills/evalscope-evalgen/examples/minimal`](../../../skills/evalscope-evalgen/examples/minimal)
+[`examples/minimal`](https://github.com/frostloom/evalgen-skill/tree/main/examples/minimal)
 contains a one-task example of the JSONL contract.

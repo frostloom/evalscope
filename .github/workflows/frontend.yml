@@ -7,7 +7,6 @@ on:
       - 'evalscope/service/**'
       - 'evalscope/project_eval/**'
       - 'evalscope/benchmarks/project_eval/**'
-      - 'skills/evalscope-evalgen/**'
       - 'evalscope/report/report.py'
       - 'evalscope/api/agent/trace.py'
       - 'evalscope/api/metric/**'
@@ -30,7 +29,6 @@ on:
       - 'evalscope/service/**'
       - 'evalscope/project_eval/**'
       - 'evalscope/benchmarks/project_eval/**'
-      - 'skills/evalscope-evalgen/**'
       - 'evalscope/report/report.py'
       - 'evalscope/api/agent/trace.py'
       - 'evalscope/api/metric/**'
@@ -71,7 +69,6 @@ jobs:
       - run: npm run contracts:check
         working-directory: evalscope/web
       - run: python -m pytest tests/service/test_api_contracts.py tests/report/test_report_endpoints.py tests/project_eval tests/service/test_project_eval_api.py
-      - run: python -m unittest discover -s skills/evalscope-evalgen/tests
       - run: npm run lint
         working-directory: evalscope/web
       - run: npm test

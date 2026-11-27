@@ -4198,6 +4198,21 @@
       ],
       "type": "string"
     },
+    "StateRootsResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "roots": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "roots"
+      ],
+      "type": "object"
+    },
     "TaskConfigSummary": {
       "additionalProperties": false,
       "properties": {
@@ -4739,6 +4754,9 @@
     "sample_diagnoses_response": {
       "$ref": "#/$defs/SampleDiagnosesResponse"
     },
+    "state_roots_response": {
+      "$ref": "#/$defs/StateRootsResponse"
+    },
     "task_status_response": {
       "$ref": "#/$defs/TaskStatusResponse"
     },
@@ -4803,7 +4821,8 @@
     "eval_set_task_list_response",
     "probe_eval_set_response",
     "run_eval_set_response",
-    "delete_eval_set_response"
+    "delete_eval_set_response",
+    "state_roots_response"
   ],
   "title": "WebApiContracts",
   "type": "object"
